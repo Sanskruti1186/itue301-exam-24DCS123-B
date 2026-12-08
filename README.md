@@ -53,4 +53,9 @@ Set MONGO_URI in the backend .env file.
 | Build type | Main JS bundle size | Gzip size |
 |------------|---------------------|-----------|
 | Before lazy loading | 300.06 kB | 94.78 kB |
-| After lazy loading | Pending | Pending |
+| After lazy loading | 298.58 kB | 95.06 kB |
+
+Lazy loading separates the DoctorPanel component
+into an independent JavaScript chunk. This chunk
+is downloaded only when an authorized doctor opens
+the doctor panel, reducing the initial bundle size.

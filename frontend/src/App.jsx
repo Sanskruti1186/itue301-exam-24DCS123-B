@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, lazy, Suspense } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -16,9 +16,12 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 import BookAppointmentPage from "./pages/BookAppointmentPage";
 import MyAppointmentsPage from "./pages/MyAppointmentsPage";
-import DoctorPanel from "./pages/DoctorPanel";
 
 import "./index.css";
+
+const DoctorPanel = lazy(
+  () => import("./pages/DoctorPanel")
+);
 
 function App() {
   const [appointments, setAppointments] = useState([]);
@@ -73,10 +76,19 @@ function App() {
             path="/doctor"
             element={
               <ProtectedRoute role="doctor">
-                <DoctorPanel
-                  appointments={appointments}
-                  setAppointments={setAppointments}
-                />
+                <Suspense
+                  fallback={
+                    <div className="loading-screen">
+                      <div className="spinner"></div>
+                      <p>Loading doctor tools...</p>
+                    </div>
+                  }
+                >
+                  <DoctorPanel
+                    appointments={appointments}
+                    setAppointments={setAppointments}
+                  />
+                </Suspense>
               </ProtectedRoute>
             }
           />
