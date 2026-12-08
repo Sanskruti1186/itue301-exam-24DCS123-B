@@ -1,4 +1,5 @@
-import React, { useState, lazy, Suspense } from "react";
+import React, { lazy, Suspense } from "react";
+
 import {
   BrowserRouter,
   Routes,
@@ -24,9 +25,9 @@ const DoctorPanel = lazy(
 );
 
 function App() {
-  const [appointments, setAppointments] = useState([]);
 
   return (
+
     <BrowserRouter>
 
       <AuthProvider>
@@ -46,16 +47,16 @@ function App() {
 
         <Routes>
 
-          <Route path="/" element={<LoginPage />} />
+          <Route
+            path="/"
+            element={<LoginPage />}
+          />
 
           <Route
             path="/book"
             element={
               <ProtectedRoute>
-                <BookAppointmentPage
-                  appointments={appointments}
-                  setAppointments={setAppointments}
-                />
+                <BookAppointmentPage />
               </ProtectedRoute>
             }
           />
@@ -64,10 +65,7 @@ function App() {
             path="/my-appointments"
             element={
               <ProtectedRoute>
-                <MyAppointmentsPage
-                  appointments={appointments}
-                  setAppointments={setAppointments}
-                />
+                <MyAppointmentsPage />
               </ProtectedRoute>
             }
           />
@@ -76,19 +74,23 @@ function App() {
             path="/doctor"
             element={
               <ProtectedRoute role="doctor">
+
                 <Suspense
                   fallback={
                     <div className="loading-screen">
+
                       <div className="spinner"></div>
+
                       <p>Loading doctor tools...</p>
+
                     </div>
                   }
                 >
-                  <DoctorPanel
-                    appointments={appointments}
-                    setAppointments={setAppointments}
-                  />
+
+                  <DoctorPanel />
+
                 </Suspense>
+
               </ProtectedRoute>
             }
           />
@@ -103,6 +105,7 @@ function App() {
       </AuthProvider>
 
     </BrowserRouter>
+
   );
 }
 

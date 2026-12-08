@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+
 import {
   HeartPulse,
   ArrowRight,
@@ -11,15 +12,18 @@ import {
   Stethoscope,
   Activity
 } from "lucide-react";
+
+import api from "../services/api";
 import toast from "react-hot-toast";
 
 export default function LoginPage() {
+
   const navigate = useNavigate();
   const { login } = useAuth();
 
   const [register, setRegister] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [role, setRole] = useState("patient");
+  const [loading, setLoading] = useState(false);
 
   const [form, setForm] = useState({
     name: "",
@@ -35,7 +39,8 @@ export default function LoginPage() {
     });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
+
     e.preventDefault();
 
     if (form.password.length < 6) {
@@ -48,23 +53,47 @@ export default function LoginPage() {
       return;
     }
 
-    if (register) {
-      setRegister(false);
-      toast.success("Preview registration successful. Please sign in.");
-      return;
+    setLoading(true);
+
+    try {
+
+      if (register) {
+
+        await api.post("/auth/register", form);
+
+        toast.success("Account created successfully!");
+
+        setRegister(false);
+
+      } else {
+
+        const response = await api.post("/auth/login", {
+          email: form.email,
+          password: form.password
+        });
+
+        const { user, token } = response.data;
+
+        login(user, token);
+
+        toast.success("Welcome, " + user.name + "!");
+
+        navigate(
+          user.role === "doctor" ? "/doctor" : "/book"
+        );
+      }
+
+    } catch (error) {
+
+      toast.error(
+        error.response?.data?.message ||
+        "Unable to connect to the server"
+      );
+
+    } finally {
+
+      setLoading(false);
     }
-
-    const user = {
-      name: form.name || form.email.split("@")[0],
-      email: form.email,
-      role: role
-    };
-
-    login(user, "frontend-preview-token");
-
-    toast.success("Welcome to MediSlot!");
-
-    navigate(role === "doctor" ? "/doctor" : "/book");
   }
 
   return (
@@ -97,29 +126,40 @@ export default function LoginPage() {
           </p>
 
           <div className="health-orbit">
+
             <div className="orbit-ring ring-one"></div>
             <div className="orbit-ring ring-two"></div>
+
             <div className="orbit-center">
               <HeartPulse size={85} strokeWidth={1.5} />
             </div>
+
             <div className="floating-icon float-one">
               <CalendarCheck size={25} />
             </div>
+
             <div className="floating-icon float-two">
               <Stethoscope size={25} />
             </div>
+
             <div className="floating-icon float-three">
               <Activity size={25} />
             </div>
+
           </div>
 
           <div className="visual-features">
+
             <span>
-              <ShieldCheck size={18} /> Secure by design
+              <ShieldCheck size={18} />
+              Secure authentication
             </span>
+
             <span>
-              <CalendarCheck size={18} /> Easy scheduling
+              <CalendarCheck size={18} />
+              Easy scheduling
             </span>
+
           </div>
 
         </div>
@@ -134,10 +174,14 @@ export default function LoginPage() {
 
         <div className="auth-form-wrapper">
 
-          <span className="eyebrow">PATIENT EXPERIENCE</span>
+          <span className="eyebrow">
+            YOUR HEALTHCARE EXPERIENCE
+          </span>
 
           <h2>
-            {register ? "Create your account" : "Welcome back."}
+            {register
+              ? "Create your account"
+              : "Welcome back."}
           </h2>
 
           <p className="muted">
@@ -146,16 +190,16 @@ export default function LoginPage() {
               : "Sign in to manage your healthcare journey."}
           </p>
 
-          <div className="preview-notice">
-            Frontend preview — authentication will be connected
-            to the backend in the integration phase.
-          </div>
-
-          <form onSubmit={handleSubmit} className="auth-form">
+          <form
+            onSubmit={handleSubmit}
+            className="auth-form"
+          >
 
             {register && (
+
               <label>
                 Full name
+
                 <input
                   name="name"
                   placeholder="Enter your full name"
@@ -163,11 +207,14 @@ export default function LoginPage() {
                   onChange={handleChange}
                   required
                 />
+
               </label>
+
             )}
 
             <label>
               Email address
+
               <input
                 type="email"
                 name="email"
@@ -176,20 +223,25 @@ export default function LoginPage() {
                 onChange={handleChange}
                 required
               />
+
             </label>
 
             {register && (
+
               <label>
                 Phone number
+
                 <input
                   name="phone"
                   placeholder="10-digit phone number"
                   value={form.phone}
                   onChange={handleChange}
-                  required
                   maxLength={10}
+                  required
                 />
+
               </label>
+
             )}
 
             <label>
@@ -198,13 +250,13 @@ export default function LoginPage() {
               <div className="password-field">
 
                 <input
-                  type={showPassword ? "text" : "password"}
                   name="password"
+                  type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   value={form.password}
                   onChange={handleChange}
-                  required
                   minLength={6}
+                  required
                 />
 
                 <button
@@ -218,43 +270,46 @@ export default function LoginPage() {
                 </button>
 
               </div>
+
             </label>
 
-            {!register && (
-              <label>
-                Preview role
+            <button
+              className="primary-button full-width"
+              disabled={loading}
+            >
 
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                >
-                  <option value="patient">Patient</option>
-                  <option value="doctor">Doctor</option>
-                </select>
-              </label>
-            )}
+              {loading
+                ? "Please wait..."
+                : register
+                  ? "Create account"
+                  : "Sign in"}
 
-            <button className="primary-button full-width">
-              {register ? "Create account" : "Sign in"}
               <ArrowRight size={19} />
+
             </button>
 
           </form>
 
           <p className="auth-switch">
-            {register ? "Already have an account?" : "New to MediSlot?"}
+
+            {register
+              ? "Already have an account?"
+              : "New to MediSlot?"}
 
             <button
-              onClick={() => setRegister(!register)}
               className="text-button"
+              onClick={() => setRegister(!register)}
             >
-              {register ? "Sign in" : "Create an account"}
+              {register
+                ? "Sign in"
+                : "Create an account"}
             </button>
+
           </p>
 
           <div className="security-note">
             <ShieldCheck size={16} />
-            Designed for a better healthcare experience.
+            Your account is protected with secure authentication.
           </div>
 
         </div>
