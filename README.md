@@ -47,3 +47,10 @@ Set MONGO_URI in the backend .env file.
 - Phase 3: Backend and database
 - Phase 4: API integration
 - Phase 5: Testing and documentation
+
+## Task 2 - Bundle Size Comparison
+
+| Build type | Main JS bundle size | Gzip size |
+|------------|---------------------|-----------|
+| Before lazy loading | 300.06 kB | 94.78 kB |
+| After lazy loading | Pending | Pending |

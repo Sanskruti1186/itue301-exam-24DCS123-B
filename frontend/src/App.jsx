@@ -1,25 +1,96 @@
-import React from "react";
+import React, { useState } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from "react-router-dom";
+
+import { Toaster } from "react-hot-toast";
+
+import { AuthProvider } from "./context/AuthContext";
+
+import NavBar from "./components/NavBar";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+import LoginPage from "./pages/LoginPage";
+import BookAppointmentPage from "./pages/BookAppointmentPage";
+import MyAppointmentsPage from "./pages/MyAppointmentsPage";
+import DoctorPanel from "./pages/DoctorPanel";
+
 import "./index.css";
 
 function App() {
+  const [appointments, setAppointments] = useState([]);
+
   return (
-    <main className="welcome">
-      <div className="welcome-card">
-        <div className="logo">+</div>
-        <span className="tag">SMART HEALTHCARE</span>
+    <BrowserRouter>
 
-        <h1>Medi<span>Slot.</span></h1>
+      <AuthProvider>
 
-        <p>
-          Better healthcare starts with a simpler appointment.
-        </p>
+        <NavBar />
 
-        <div className="status">
-          <span className="status-dot"></span>
-          Frontend initialized successfully
-        </div>
-      </div>
-    </main>
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            duration: 3500,
+            style: {
+              borderRadius: "12px",
+              padding: "14px"
+            }
+          }}
+        />
+
+        <Routes>
+
+          <Route path="/" element={<LoginPage />} />
+
+          <Route
+            path="/book"
+            element={
+              <ProtectedRoute>
+                <BookAppointmentPage
+                  appointments={appointments}
+                  setAppointments={setAppointments}
+                />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/my-appointments"
+            element={
+              <ProtectedRoute>
+                <MyAppointmentsPage
+                  appointments={appointments}
+                  setAppointments={setAppointments}
+                />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/doctor"
+            element={
+              <ProtectedRoute role="doctor">
+                <DoctorPanel
+                  appointments={appointments}
+                  setAppointments={setAppointments}
+                />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+
+        </Routes>
+
+      </AuthProvider>
+
+    </BrowserRouter>
   );
 }
 
