@@ -59,3 +59,91 @@ Lazy loading separates the DoctorPanel component
 into an independent JavaScript chunk. This chunk
 is downloaded only when an authorized doctor opens
 the doctor panel, reducing the initial bundle size.
+
+## Task 3 - Richardson Maturity Model
+
+MediSlot follows Level 2 of the Richardson Maturity
+Model because it uses resource-based URLs, proper
+HTTP methods and meaningful HTTP status codes.
+
+Level 3 is not implemented because the API does
+not provide hypermedia links (HATEOAS).
+
+## Task 4 - Business Rules
+
+- Patients can book and cancel appointments.
+- Duplicate bookings are prevented.
+- Video consultations receive a 20% discount.
+- Appointment fees are calculated on the server.
+- Only booked appointments can be cancelled.
+- Doctors can update appointment status.
+- MongoDB stores all appointment records permanently.
+- Mongoose validates data before saving.
+
+## Task 5 - Caching and Event-Driven Processing
+
+Doctor information is cached using node-cache
+with a TTL of 60 seconds.
+
+Cache MISS retrieves data from MongoDB.
+Cache HIT retrieves data from memory.
+Updating doctor availability invalidates the cache.
+
+The custom EventEmitter simulates an SMS reminder
+with a two-second delay without blocking the API.
+
+During testing, the booking API responded in 11 ms,
+while the reminder completed after approximately
+2.01 seconds.
+
+## Task 5 - Scaling Analysis
+
+1. Multiple backend instances have separate local
+   caches. Redis can provide a shared cache.
+
+2. EventEmitter runs inside one server process.
+   RabbitMQ can provide reliable background processing.
+
+3. Simultaneous bookings can cause race conditions.
+   A partial unique MongoDB compound index prevents
+   conflicting non-cancelled appointments.
+
+4. Stateless JWT authentication and shared services
+   allow multiple backend instances to work behind
+   a load balancer.
+
+## Database Seeding
+
+Run the following command inside the backend folder:
+
+node seed.js
+
+## Local Test Accounts
+
+Patient:
+- Email: patient@example.com
+- Password: patient123
+
+Doctor:
+- Email: doctor@example.com
+- Password: doctor123
+
+These are local demonstration accounts only.
+
+## API Testing Results
+
+| Test | HTTP Status | Result |
+|------|-------------|--------|
+| Patient login | 200 | Passed |
+| Appointment booking | 201 | Passed |
+| Duplicate booking | 409 | Passed |
+| Invalid phone number | 400 | Passed |
+| Missing authentication | 401 | Passed |
+
+## Conclusion
+
+MediSlot provides a responsive clinic appointment
+booking system using React, Express and MongoDB.
+The application supports authentication, appointment
+management, database validation, lazy loading,
+caching and asynchronous reminder processing.
